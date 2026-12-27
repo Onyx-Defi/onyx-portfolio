@@ -69,9 +69,12 @@
   .eyebrow{color:var(--amber);font-size:13px;font-weight:600;margin:0 0 6px}
   .eyebrow::before{content:"— ";}
   h2{font-size:clamp(32px,4vw,50px);line-height:1.1;margin:0 0 44px;font-weight:700}
-  .cards{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:8px 2px 14px}.cards::-webkit-scrollbar{display:none}.card{flex:0 0 auto;scroll-snap-align:start}
+  .cards{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:8px 2px 14px}.cards::-webkit-scrollbar{display:none}.card{flex:1 1 0;min-width:0;scroll-snap-align:start}
   .arrows{display:flex;gap:12px;justify-content:center;margin-top:26px}.arrows button{width:42px;height:42px;border-radius:50%;border:0;background:var(--amber);color:#1b0d09;font-size:18px;cursor:pointer}.arrows button:disabled{background:#2a1a141a;color:#2a1a1455;cursor:default}
-  .card{width:min(380px,100%);background:#f7f0e7;border-radius:16px;overflow:hidden;border:1px solid #2a1a1412;transition:background .3s,border-color .3s;display:flex;flex-direction:column}
+  .cards.many .card{flex:0 0 calc((100% - 52px) / 3)}
+  @media(max-width:760px){.cards .card,.cards.many .card{flex:0 0 85%}}
+  .arrows.hide{display:none}
+  .card{background:#f7f0e7;border-radius:16px;overflow:hidden;border:1px solid #2a1a1412;transition:background .3s,border-color .3s;display:flex;flex-direction:column}
   .card:hover{background:#fffaf4;border-color:#d0602a40}
   .cover{height:210px;position:relative;overflow:hidden}
   .cover svg{position:absolute;inset:0;width:100%;height:100%}
@@ -106,10 +109,10 @@
   #loader i{display:block;height:100%;width:0;background:var(--amber);transition:width .3s}
   .reveal{opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}.reveal.in{opacity:1;transform:none}
   #contact{padding-top:150px}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:-18px 0 40px;max-width:900px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:-18px 0 40px}
   .stats div{background:#f7f0e7;border:1px solid #2a1a1412;border-radius:14px;padding:16px 18px}
   .stats b{display:block;font-size:26px;font-weight:800;color:#d0602a;line-height:1.1}.stats span{font-size:12.5px;color:#7a6658}
-  .cover{height:210px;background:#1a1512}.cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.card:hover .cover img{transform:scale(1.04)}
+  .cover{height:auto;aspect-ratio:16/9;background:#1a1512}.cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.card:hover .cover img{transform:scale(1.04)}
   .card-body h3{margin:0 0 6px;font-size:20px}
   .card-btns{display:flex;gap:10px;margin-top:auto}.btn.ghost-s{background:#f4ece1;color:#7a3a1e;border:0;cursor:pointer;font-family:inherit}
   .case{position:fixed;inset:0;z-index:20;background:#1a0d0999;display:grid;place-items:center;padding:24px;backdrop-filter:blur(4px)}
@@ -343,17 +346,18 @@ new GLTFLoader().load('onyx.glb', g => {
   mixer = new THREE.AnimationMixer(onyx);
   g.animations.forEach(c => acts[c.name] = mixer.clipAction(c));
   if (acts.sit_type) acts.sit_type.play();
-  if (acts.sit_wave) { acts.sit_wave.setLoop(THREE.LoopOnce); acts.sit_wave.clampWhenFinished = false; }
-  mixer.addEventListener('finished', e => { if (e.action === acts.sit_wave) { e.action.fadeOut(.35); acts.sit_type.reset().fadeIn(.35).play(); waving = false; swivelTo = FACE_DESK; } });
+  if (acts.sit_wave) { acts.sit_wave.setLoop(THREE.LoopOnce); acts.sit_wave.clampWhenFinished = true; }   // hold the last frame while typing takes over
+  mixer.addEventListener('finished', e => { if (e.action === acts.sit_wave) { acts.sit_type.reset().play(); e.action.crossFadeTo(acts.sit_type, .4, false); waving = false; swivelTo = FACE_DESK; } });
   document.getElementById('loader').classList.add('done');
   setTimeout(wave, 2200);                                   // works first, then turns to wave once
 }, e => { if (e.total) loadBar.style.width = (e.loaded / e.total * 100) + '%'; }, err => { console.error(err); document.getElementById('loader').classList.add('done'); });
 function wave(){
   if (!acts.sit_wave || waving) return;
   waving = true; swivelTo = FACE_CAM;
-  setTimeout(() => { acts.sit_type.fadeOut(.3); acts.sit_wave.reset().fadeIn(.3).play(); }, 600);
+  setTimeout(() => { acts.sit_wave.reset().play(); acts.sit_type.crossFadeTo(acts.sit_wave, .3, false); }, 600);
 }
 window.__wave = () => wave();
+window.__shot = () => { swivel.rotation.y = swivelTo = FACE_CAM; waving = true; acts.sit_type.stop(); acts.sit_wave.reset().play(); acts.sit_wave.time = 1.05; acts.sit_wave.paused = true; };
 
 /* ---------------- scroll: room → hologram, then the page takes over ---------------- */
 const camA = {pos: new THREE.Vector3(2.9, 2.5, 3.7), look: new THREE.Vector3(-.4, .6, -.8)};
@@ -435,7 +439,8 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !caseEl.hidden) clo
 // carousel arrows and the contact form (sends the message to Telegram)
 const cards = document.querySelector('.cards'), prev = document.getElementById('prev'), next = document.getElementById('next');
 const step = () => cards.querySelector('.card').offsetWidth + 26;
-function arrows(){ prev.disabled = cards.scrollLeft < 4; next.disabled = cards.scrollLeft + cards.clientWidth >= cards.scrollWidth - 4; }
+cards.classList.toggle('many', cards.querySelectorAll('.card').length > 3);
+function arrows(){ prev.disabled = cards.scrollLeft < 4; next.disabled = cards.scrollLeft + cards.clientWidth >= cards.scrollWidth - 4; document.querySelector('.arrows').classList.toggle('hide', cards.scrollWidth <= cards.clientWidth + 4); }
 prev.onclick = () => cards.scrollBy({left: -step(), behavior: 'smooth'}); next.onclick = () => cards.scrollBy({left: step(), behavior: 'smooth'});
 cards.addEventListener('scroll', arrows); addEventListener('resize', arrows); arrows();
 // contact form: sends to your email through Formspree once FORMSPREE is filled in (falls back to Telegram until then)
