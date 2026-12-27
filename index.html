@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onyx — on-chain data analyst</title>
+<meta name="claude:search" content="Portfolio for Onyx, an on-chain data analyst. Opens on a 3D toy-style ape character in a dark brown and red room, then a warm hologram section with skills, a row of project cards with live links, and a contact section.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--cream:#f4ece1;--cink:#2a1a14;--bg:#160b09;--bg2:#21110d;--red:#8e2a1f;--amber:#ff9a52;--ink:#f6ece4;--dim:#b9a397;--card:#241310}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--cream);color:var(--cink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:hidden}
+  a{color:inherit}
+  #gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0}
+  #fade{position:fixed;inset:0;background:var(--cream);opacity:0;pointer-events:none;z-index:1}
+  header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:22px 34px}
+  .logo{display:block;width:40px;height:40px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #fff,0 4px 14px #2a1a1430}.logo img{width:100%;height:100%;object-fit:cover;display:block}
+  .hbtns{display:flex;gap:10px}.hbtns button{width:38px;height:38px;border-radius:10px;border:0;background:var(--amber);color:#1b0d09;font-size:16px;cursor:pointer;display:grid;place-items:center}
+  header nav{position:absolute;right:34px;top:70px;display:none;flex-direction:column;gap:4px;background:#fff;border-radius:12px;padding:10px 16px;box-shadow:0 10px 30px #2a1a1422}header nav.open{display:flex}
+  header nav a{text-decoration:none;font-size:14px;font-weight:500;color:#6b5a50}
+  header nav a:hover{color:var(--amber)}
+  header.light{background:#f4ece1ee;backdrop-filter:blur(6px)}header{background:linear-gradient(#f4ece1,#f4ece100)}header.light .logo{color:var(--cink)}header.light nav a{color:#6b5a50}header{transition:background .3s}
+  section{position:relative;z-index:2;min-height:100vh}
+  /* hero */
+  #hero{display:flex;align-items:center;padding:0 7vw}
+  .hero-text{max-width:430px}
+  .hero-text h1{font-size:clamp(36px,4.4vw,58px);line-height:1.08;margin:0 0 12px;font-weight:700}
+  .hero-text h1 b{color:#e0702f;font-weight:800}
+  .hero-text p{color:#6b5a50;margin:0 0 22px;font-size:14px}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--amber);color:#1b0d09;font-weight:600;font-size:14px;text-decoration:none;padding:12px 24px;border-radius:999px;transition:transform .2s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.ghost{background:none;color:var(--ink);border:1px solid #ffffff33}
+  .scroll-hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:24px;height:38px;border:2px solid #2a1a1455;border-radius:14px}
+  .scroll-hint::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--amber);animation:wheel 1.6s infinite}
+  @keyframes wheel{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
+  /* about / hologram */
+  #about{display:flex;align-items:center;padding:110px 7vw}
+  #aboutIn{opacity:0;transform:translateY(30px);transition:opacity .5s,transform .5s}#aboutIn.on{opacity:1;transform:none}
+  .holo-card{width:min(440px,100%);background:#7a2a16b8;border:1.5px solid #ffc89a88;padding:22px 24px 20px;backdrop-filter:blur(4px);color:#fff1e4;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));position:relative}
+  .holo-card+.holo-card{margin-top:16px}
+  .tag{text-align:center;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#ffd7b0;margin:0 0 14px;font-weight:600}
+  .idrow{display:flex;gap:16px;align-items:center}
+  .idrow img{width:70px;height:70px;object-fit:cover;border:1.5px solid #ffc89a;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+  .idrow dl{display:grid;grid-template-columns:repeat(3,auto);gap:2px 22px;margin:0}
+  .idrow dt{font-size:11px;color:#ffc89acc}.idrow dd{margin:0;font-weight:600;font-size:14px}
+  .skill{display:grid;grid-template-columns:132px 1fr 38px;align-items:center;gap:12px;margin:9px 0;font-size:14px}
+  .bar{height:7px;border-radius:4px;background:#ffffff22;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#ffb36b,#ffe0b8);box-shadow:0 0 12px #ff8a4c88;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+  .skill span{color:#ffd7b0;font-size:12px;text-align:right}
+  .holo-card p{margin:0;color:#ffeadb;font-size:14.5px}
+  /* projects */
+  #work{background:var(--cream);color:var(--cink);padding:120px 7vw 140px;border-radius:40px 40px 0 0;box-shadow:0 -24px 60px #1a080444;z-index:3;margin-top:-40px}
+  #work::before,#contact::before{content:"";position:absolute;top:14px;left:50%;width:60px;height:5px;margin-left:-30px;border-radius:3px;background:#2a1a1422}
+  #work .eyebrow,#contact .eyebrow{color:#d0602a}
+  .eyebrow{color:var(--amber);font-size:13px;font-weight:600;margin:0 0 6px}
+  .eyebrow::before{content:"— ";}
+  h2{font-size:clamp(32px,4vw,50px);line-height:1.1;margin:0 0 44px;font-weight:700}
+  .cards{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:8px 2px 14px}.cards::-webkit-scrollbar{display:none}.card{flex:0 0 auto;scroll-snap-align:start}
+  .arrows{display:flex;gap:12px;justify-content:center;margin-top:26px}.arrows button{width:42px;height:42px;border-radius:50%;border:0;background:var(--amber);color:#1b0d09;font-size:18px;cursor:pointer}.arrows button:disabled{background:#2a1a141a;color:#2a1a1455;cursor:default}
+  .card{width:min(380px,100%);background:#f7f0e7;border-radius:16px;overflow:hidden;border:1px solid #2a1a1412;transition:background .3s,border-color .3s;display:flex;flex-direction:column}
+  .card:hover{background:#fffaf4;border-color:#d0602a40}
+  .cover{height:210px;position:relative;overflow:hidden}
+  .cover svg{position:absolute;inset:0;width:100%;height:100%}
+  .cover b{position:absolute;left:22px;bottom:18px;font-size:30px;font-weight:800;color:#fff;text-shadow:0 2px 20px #0008}
+  .card-body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
+  .card-body p{margin:0 0 14px;color:#6b5a50;font-size:14.5px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+  .chips span{font-size:11.5px;padding:3px 10px;border-radius:999px;background:#f4ece1;color:#7a4a32}
+  .card .btn{padding:10px 20px;font-size:13px}
+  /* contact */
+  #contact{background:#ece0d1;border-radius:40px 40px 0 0;box-shadow:0 -24px 60px #2a1a1424;z-index:4;margin-top:-40px;color:var(--cink);padding:110px 7vw}
+  .contact-head h2{margin-bottom:28px}
+  .contact-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:stretch;max-width:1000px}
+  .contact-row .form{height:100%;box-sizing:border-box}
+  @media(max-width:760px){.contact-row{grid-template-columns:1fr}}
+  .contact-text{min-width:0}
+  .contact-text p{color:#6b5a50;margin:0 0 26px}
+  .links{display:flex;gap:12px;flex-wrap:wrap}
+  .form{background:#fff;border:1px solid #2a1a1414;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}.form textarea{flex:1;min-height:120px}
+  .note:empty{display:none}
+  .form input,.form textarea{background:#f7f2eb;border:1px solid #2a1a1414;border-radius:10px;padding:12px 14px;color:var(--cink);font:inherit;font-size:14px;resize:vertical}
+  .form input:focus,.form textarea:focus{outline:none;border-color:var(--amber)}
+  .form-foot{display:flex;justify-content:space-between;align-items:center}.form-foot .links{display:flex;gap:14px}.form-foot .links a{color:#7a5a4a;display:inline-flex}.form-foot .links a:hover{color:#d0602a}
+  .form .btn{border:0;cursor:pointer;font-family:inherit}.note{margin:0;font-size:13px;color:var(--amber);min-height:1em}
+  .portrait{position:relative;min-height:320px}
+  .portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;border-radius:16px;display:block}
+  
+  footer{position:relative;z-index:5;background:#ece0d1;color:#9a8578;font-size:12.5px;text-align:center;padding:26px}
+  #loader{position:fixed;inset:0;z-index:9;background:var(--cream);display:grid;place-items:center;transition:opacity .8s}
+  #loader.done{opacity:0;pointer-events:none}
+  #loader div{width:160px;height:3px;background:#2a1a141a;border-radius:2px;overflow:hidden}
+  #loader i{display:block;height:100%;width:0;background:var(--amber);transition:width .3s}
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}.reveal.in{opacity:1;transform:none}
+  #contact{padding-top:150px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:-18px 0 40px;max-width:900px}
+  .stats div{background:#f7f0e7;border:1px solid #2a1a1412;border-radius:14px;padding:16px 18px}
+  .stats b{display:block;font-size:26px;font-weight:800;color:#d0602a;line-height:1.1}.stats span{font-size:12.5px;color:#7a6658}
+  .cover{height:210px;background:#1a1512}.cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.card:hover .cover img{transform:scale(1.04)}
+  .card-body h3{margin:0 0 6px;font-size:20px}
+  .card-btns{display:flex;gap:10px;margin-top:auto}.btn.ghost-s{background:#f4ece1;color:#7a3a1e;border:0;cursor:pointer;font-family:inherit}
+  .case{position:fixed;inset:0;z-index:20;background:#1a0d0999;display:grid;place-items:center;padding:24px;backdrop-filter:blur(4px)}
+  .case[hidden]{display:none}
+  .case-box{position:relative;width:min(760px,100%);max-height:90vh;overflow:auto;background:#fffaf4;color:var(--cink);border-radius:22px;box-shadow:0 30px 80px #0006;animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+  @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.98)}}
+  .case-box img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:22px 22px 0 0}
+  .case-body{padding:22px 28px 28px}.case-body h3{font-size:30px;margin:0 0 14px}.case-body h4{margin:18px 0 4px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#d0602a}.case-body p{margin:0;color:#4a3a32;font-size:15px}
+  .case-stats{display:flex;flex-wrap:wrap;gap:10px}.case-stats div{background:#f4ece1;border-radius:12px;padding:10px 14px}.case-stats b{display:block;font-size:20px;color:#2a1a14}.case-stats span{font-size:12px;color:#7a6658}
+  .case-body .chips{margin:18px 0}
+  .case-x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:0;background:#fffaf4;cursor:pointer;font-size:15px;box-shadow:0 4px 14px #0003}
+  footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:26px 7vw!important;text-align:left!important}
+  .f-name{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#7a5a4a;font-weight:600}.f-name b{font-weight:600;color:inherit}
+  .f-role{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#7a5a4a;font-weight:600}.f-role i{font-style:normal;color:#d0602a;margin:0 8px}
+  @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:760px){header{padding:16px 18px}header nav{gap:14px}#hero{align-items:flex-start;padding-top:96px}.hero-text h1{font-size:40px}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="fade"></div>
+<div id="loader"><div><i id="load"></i></div></div>
+<header><a class="logo" href="#hero" aria-label="Back to top"><img src="onyx.jpg" alt="Onyx"></a><div class="hbtns"><button id="menuBtn" type="button" aria-label="Menu">☰</button></div><nav id="menu"><a href="#about">About</a><a href="#work">Work</a><a href="#contact">Contact</a></nav></header>
+
+<section id="hero">
+  <div class="hero-text">
+    <h1>Hi, my<br>name is <b>Onyx</b>.</h1>
+    <p>I turn on-chain data into clear answers.</p>
+    <a class="btn" href="#contact">Get in touch</a>
+  </div>
+  <div class="scroll-hint" aria-hidden="true"></div>
+</section>
+
+<section id="about">
+  <div id="aboutIn">
+    <div class="holo-card">
+      <p class="tag">Profile</p>
+      <div class="idrow"><img src="onyx.jpg" alt="Onyx's profile picture"><dl><dt>Name</dt><dt>Role</dt><dt>Focus</dt><dd>Onyx</dd><dd>Data analyst</dd><dd>On-chain data</dd></dl></div>
+    </div>
+    <div class="holo-card" id="skills">
+      <p class="tag">Skills</p>
+      <div class="skill">Python<div class="bar"><i data-w="90"></i></div><span>90%</span></div>
+      <div class="skill">Power BI<div class="bar"><i data-w="88"></i></div><span>88%</span></div>
+      <div class="skill">SQL<div class="bar"><i data-w="82"></i></div><span>82%</span></div>
+      <div class="skill">Excel<div class="bar"><i data-w="76"></i></div><span>76%</span></div>
+      <div class="skill">On-chain analysis<div class="bar"><i data-w="85"></i></div><span>85%</span></div>
+      <div class="skill">Blender / 3D<div class="bar"><i data-w="65"></i></div><span>65%</span></div>
+    </div>
+    <div class="holo-card">
+      <p class="tag">About</p>
+      <p>I work with on-chain data. I take what's sitting raw on the blockchain, clean it up in Python, and turn it into answers you can read at a glance, from Power BI dashboards to 3D sites I model in Blender.</p>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <p class="eyebrow">Portfolio</p>
+  <h2>Some things I've worked on</h2>
+  <div class="stats reveal-s">
+    <div><b>131,308</b><span>NFTs analysed</span></div>
+    <div><b>13</b><span>collections scored</span></div>
+    <div><b>551</b><span>funded projects tracked</span></div>
+    <div><b>Weekly</b><span>auto-updates</span></div>
+  </div>
+  <div class="cards">
+    <article class="card" data-case="crema">
+      <div class="cover"><img src="crema.jpg" alt="Crema Signal home page" loading="lazy"></div>
+      <div class="card-body">
+        <h3>Crema Signal</h3>
+        <p>Every week it calls which newly funded crypto projects will double their deposits in 12 weeks, and keeps score in public.</p>
+        <div class="chips"><span>Python</span><span>Machine learning</span><span>DefiLlama data</span><span>GitHub Actions</span></div>
+        <div class="card-btns"><button class="btn ghost-s" type="button" data-open="crema">Case study</button><a class="btn" href="https://crema-signal.vercel.app" target="_blank" rel="noopener">Live view ↗</a></div>
+      </div>
+    </article>
+    <article class="card" data-case="atlas">
+      <div class="cover"><img src="atlas.jpg" alt="The Atlas 3D office" loading="lazy"></div>
+      <div class="card-body">
+        <h3>The Atlas</h3>
+        <p>Nobody was reading free NFT collections as data, so I built it: rarity, hidden gems and a health score, in a 3D office.</p>
+        <div class="chips"><span>Python</span><span>Alchemy API</span><span>Three.js</span><span>Blender</span></div>
+        <div class="card-btns"><button class="btn ghost-s" type="button" data-open="atlas">Case study</button><a class="btn" href="https://onyx-atlas.vercel.app" target="_blank" rel="noopener">Live view ↗</a></div>
+      </div>
+    </article>
+  </div>
+  <div class="arrows"><button type="button" id="prev" aria-label="Previous project">←</button><button type="button" id="next" aria-label="Next project">→</button></div>
+</section>
+
+<section id="contact">
+  <div class="contact-head"><p class="eyebrow">Say hello 👋</p><h2>Contact me</h2></div>
+  <div class="contact-row">
+  <div class="contact-text">
+    <form id="form" class="form">
+      <input name="name" placeholder="Name" required aria-label="Name">
+      <input name="email" type="email" placeholder="Email" required aria-label="Email">
+      <textarea name="msg" rows="5" placeholder="Message" required aria-label="Message"></textarea>
+      <div class="form-foot"><div class="links"><a href="https://t.me/onyx_defi" target="_blank" rel="noopener" aria-label="Telegram" title="Telegram"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.6 20c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.2-8.3c.4-.4-.1-.6-.6-.2L6.1 13.6 1.2 12c-1.1-.3-1.1-1.1.2-1.6L20.5 3c.9-.3 1.7.2 1.4 1.3z"/></svg></a><a href="https://github.com/Onyx-Defi" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 .5A11.5 11.5 0 0 0 8.4 22.9c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg></a></div><button class="btn" type="submit">Submit</button></div>
+      <p class="note" id="note"></p>
+    </form>
+  </div>
+  <div class="portrait"><img src="onyx.jpg" alt="Onyx"></div>
+  </div>
+</section>
+<div id="case" class="case" role="dialog" aria-modal="true" aria-labelledby="caseTitle" hidden>
+  <div class="case-box">
+    <button class="case-x" type="button" aria-label="Close">✕</button>
+    <img id="caseImg" alt="">
+    <div class="case-body">
+      <p class="eyebrow" id="caseTag"></p>
+      <h3 id="caseTitle"></h3>
+      <div class="case-stats" id="caseStats"></div>
+      <h4>The problem</h4><p id="caseProblem"></p>
+      <h4>What I built</h4><p id="caseBuilt"></p>
+      <h4>The result</h4><p id="caseResult"></p>
+      <div class="chips" id="caseStack"></div>
+      <a class="btn" id="caseLink" target="_blank" rel="noopener">Open the live site ↗</a>
+    </div>
+  </div>
+</div>
+<footer><span class="f-name">© 2026 <b>Onyx</b></span><span class="f-role">On-Chain Data Analyst <i>•</i> Data Scientist</span></footer>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = false; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, .1, 200);
+const M = (c, o = {}) => new THREE.MeshStandardMaterial({color: c, roughness: .75, ...o});
+const add = (geo, mat, x, y, z, parent = scene, shadow = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = shadow; m.receiveShadow = true; parent.add(m); return m; };
+const Box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+function canvasTex(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+/* ---------------- the room: modelled and light-baked in Blender (room.glb); the site adds the live screens ---------------- */
+function RBox(w, h, d, r = .04, seg = 6){
+  const g = new THREE.BoxGeometry(w, h, d, seg, seg, seg), p = g.attributes.position, v = new THREE.Vector3(), hi = new THREE.Vector3(w / 2 - r, h / 2 - r, d / 2 - r), lo = hi.clone().negate();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const c = v.clone().clamp(lo, hi), n = v.clone().sub(c); if (n.lengthSq() > 0) n.setLength(r); v.copy(c).add(n); p.setXYZ(i, v.x, v.y, v.z); }
+  g.computeVertexNormals(); return g;
+}
+const room = new THREE.Group(); scene.add(room);
+const S = 4.4;
+function chartTex(kind){ return canvasTex(512, 300, (g, w, h) => { g.fillStyle = '#1a1512'; g.fillRect(0, 0, w, h); g.strokeStyle = '#ffffff10';
+  for (let x = 0; x < w; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y < h; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  if (kind === 0) { let p = 190; for (let i = 0; i < 30; i++) { const o = p, c = p + (Math.random() - .45) * 30; p = c; g.fillStyle = c < o ? '#6fd39a' : '#e9755c'; g.fillRect(14 + i * 16, Math.min(o, c), 9, Math.abs(c - o) + 2); g.fillRect(18 + i * 16, Math.min(o, c) - 8, 1.5, Math.abs(c - o) + 16); } }
+  else { g.strokeStyle = '#ffab6b'; g.lineWidth = 3; g.beginPath(); for (let i = 0; i <= 40; i++) g.lineTo(i * w / 40, 200 - Math.sin(i / 4) * 40 - i * 2.4 + Math.random() * 10); g.stroke();
+    for (let i = 0; i < 9; i++) { g.fillStyle = '#ffab6b55'; const bh = 20 + Math.random() * 60; g.fillRect(20 + i * 54, h - bh - 10, 30, bh); } }
+  g.fillStyle = '#ffffffaa'; g.font = '600 18px Poppins, sans-serif'; g.fillText(kind === 0 ? 'ETH / USD' : 'TVL · 30d', 16, 28); }); }
+// live screens on the Blender monitors and laptop
+[[-.38, .12], [.3, -.12]].forEach(([x, rot], k) => {
+  const mon = new THREE.Group(); mon.position.set(-.3 + x, .425, -1.84); mon.rotation.y = rot; room.add(mon);
+  add(new THREE.PlaneGeometry(.58, .34), new THREE.MeshBasicMaterial({map: chartTex(k), toneMapped: false}), 0, .34, .027, mon, false);
+});
+const lid = new THREE.Group(); lid.position.set(-.35, .447, -1.74); lid.rotation.x = -.28; room.add(lid);
+add(new THREE.PlaneGeometry(.38, .23), new THREE.MeshBasicMaterial({map: chartTex(1), toneMapped: false}), 0, .135, .009, lid, false);
+// your PFP inside the gold frame
+const pfp = new THREE.TextureLoader().load('onyx.jpg'); pfp.colorSpace = THREE.SRGBColorSpace;
+add(new THREE.PlaneGeometry(.74, .74), new THREE.MeshBasicMaterial({map: pfp, toneMapped: false}), 1.15, 1.5, -S / 2 + .285, room, false);
+// swivel: Onyx and the Blender chair turn together
+const swivel = new THREE.Group(); swivel.position.set(-.3, 0, -1.11); room.add(swivel);
+const seatG = new THREE.Group(); swivel.add(seatG);
+new GLTFLoader().load('room.glb', g => {
+  g.scene.traverse(o => { if (o.isMesh) { const map = o.material.map; if (map) map.colorSpace = THREE.SRGBColorSpace; o.material = new THREE.MeshBasicMaterial({map, toneMapped: false}); } });
+  const chair = g.scene.getObjectByName('chair'); if (chair) { seatG.add(chair); chair.position.set(0, 0, -.06); }
+  room.add(g.scene); window.__roomReady = true;
+});
+// soft lights for Onyx only (the room's light is baked)
+scene.add(new THREE.HemisphereLight('#fff1e2', '#c9a98a', 1.3));
+const key = new THREE.DirectionalLight('#fff0dc', 1.4); key.position.set(3, 6, 4); scene.add(key);
+const face = new THREE.PointLight('#ffd8b0', 1.0, 3, 1.5); face.position.set(.6, 1.2, .3); scene.add(face);
+
+/* ---------------- the hologram stage (About section) ---------------- */
+const holo = new THREE.Group(); holo.position.set(40, 0, 0); scene.add(holo);
+const amber = new THREE.Color('#ff8a4c');
+const holoMat = new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: {t: {value: 0}, c: {value: amber}},
+  vertexShader: 'varying vec3 n; varying vec3 v; varying float y; void main(){ vec4 w = modelMatrix*vec4(position,1.); y = w.y; n = normalize(mat3(modelMatrix)*normal); v = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix*viewMatrix*w; }',
+  fragmentShader: 'uniform float t; uniform vec3 c; varying vec3 n; varying vec3 v; varying float y; void main(){ float f = pow(1.-abs(dot(n,v)), 2.2); float scan = .55+.45*sin(y*160.-t*4.); float a = (.12 + f*.9)*scan; a *= .85+.15*sin(t*7.+y*9.); gl_FragColor = vec4(c*(1.2+f), a); }'});
+// the hologram lab, like David's: a full-screen room in one warm colour, a chunky pad with a capsule above it
+const panels = [], leds = [];
+const T1 = M('#a8462a', {roughness: .7}), T2 = M('#c75e36', {roughness: .55}), T3 = M('#e8a070', {roughness: .5}), TD = M('#5e2414', {roughness: .6}), WH = M('#f1e4d6', {roughness: .45});
+add(RBox(9, .2, 8, .05), M('#8e3a22', {roughness: .5}), 0, -.1, -1.5, holo);
+add(RBox(9, 4, .25, .05), T1, 0, 2, -4.8, holo); add(RBox(.25, 4, 8, .05), T1, -4.4, 2, -1.5, holo); add(RBox(.25, 4, 8, .05), T1, 4.4, 2, -1.5, holo);
+add(RBox(9, .25, 8, .05), M('#962f1a', {roughness: .8}), 0, 4, -1.5, holo);
+// pad: chunky light base, glowing ring, capsule hanging above
+add(new THREE.CylinderGeometry(.95, 1.05, .22, 10), WH, 0, .11, 0, holo);
+add(new THREE.CylinderGeometry(.8, .8, .05, 48), M('#3a1a12', {roughness: .3}), 0, .245, 0, holo);
+add(new THREE.TorusGeometry(.74, .02, 8, 80).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({color: '#ffd29a'}), 0, .27, 0, holo, false);
+add(new THREE.CylinderGeometry(.85, .85, .32, 48), WH, 0, 3.0, 0, holo);
+add(new THREE.CylinderGeometry(.72, .72, .03, 48), new THREE.MeshBasicMaterial({color: '#ffd29a'}), 0, 2.83, 0, holo, false);
+const beam = add(new THREE.CylinderGeometry(.72, .74, 2.56, 48, 1, true), new THREE.MeshBasicMaterial({color: '#ffb36b', transparent: true, opacity: .1, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending}), 0, 1.55, 0, holo, false);
+// cabinets and counters along the back wall
+for (let i = 0; i < 6; i++) { const x = -3.4 + i * 1.1; add(RBox(1.04, .9, .6, .05), T2, x, .45, -4.35, holo); add(RBox(.9, .04, .02, .01), T3, x, .7, -4.04, holo);
+  add(RBox(1.04, .7, .45, .05), T2, x, 2.75, -4.45, holo); }
+add(RBox(6.7, .06, .66, .03), T3, -.65, .93, -4.35, holo);
+// wall screens with dashboards
+function dashTex(seed){ return canvasTex(768, 432, (g, w, h) => { let r = seed; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  g.fillStyle = '#2a0f08'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd29a'; g.font = '600 22px Poppins, sans-serif'; g.fillText(['On-chain activity', 'Collection health', 'Protocol TVL'][seed % 3], 22, 36);
+  g.strokeStyle = '#ffb36b'; g.lineWidth = 4; g.beginPath(); let y = 260; for (let i = 0; i <= 30; i++) { y += (rnd() - .5) * 40; y = Math.max(90, Math.min(390, y)); g.lineTo(22 + i * 24, y); } g.stroke();
+  g.fillStyle = '#ffb36b33'; g.lineTo(742, 410); g.lineTo(22, 410); g.fill(); }); }
+[[-1.9, 2.0, 0], [3.2, 2.1, 1]].forEach(([x, y, k]) => { const f = add(RBox(1.5, .95, .1, .05), WH, x, y, -4.6, holo); add(new THREE.PlaneGeometry(1.36, .8), new THREE.MeshBasicMaterial({map: dashTex(k + 3)}), x, y, -4.54, holo, false); });
+// a machine with cables to the pad, like David's
+const mach = new THREE.Group(); mach.position.set(2.4, 0, -1.1); mach.rotation.y = -.5; holo.add(mach);
+add(RBox(.9, 1.0, .8, .1), WH, 0, .5, 0, mach); add(RBox(.6, .06, .02, .02), T2, 0, .7, .41, mach); add(RBox(.6, .06, .02, .02), T2, 0, .55, .41, mach); add(RBox(.6, .06, .02, .02), T2, 0, .4, .41, mach);
+const scrn = new THREE.Group(); scrn.position.set(3.3, 1.9, -1.6); scrn.rotation.y = -.7; holo.add(scrn);
+add(RBox(.9, .62, .08, .05), WH, 0, 0, 0, scrn); add(new THREE.PlaneGeometry(.78, .5), new THREE.MeshBasicMaterial({map: chartTex(1)}), 0, 0, .045, scrn, false); add(new THREE.CylinderGeometry(.025, .025, 1.0, 8), WH, 0, -.8, -.05, scrn);
+const cable = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(1.95, .3, -.95), new THREE.Vector3(1.5, .04, -.6), new THREE.Vector3(1.0, .05, -.3)]), 30, .04, 8);
+add(cable, M('#f0b55a', {roughness: .5}), 0, 0, 0, holo);
+const labL1 = new THREE.PointLight('#ffd2a0', 5, 8, 1.4); labL1.position.set(0, 3.2, 1); holo.add(labL1);
+const labL2 = new THREE.PointLight('#ffb36b', 3, 4, 1.6); labL2.position.set(0, 1.2, .3); holo.add(labL2);
+const pts = new Float32Array(300 * 3); for (let i = 0; i < 300; i++) { const a = Math.random() * 6.28, r = Math.random() * .7; pts.set([Math.cos(a) * r, .3 + Math.random() * 2.4, Math.sin(a) * r], i * 3); }
+const motes = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pts, 3)), new THREE.PointsMaterial({color: '#ffb47a', size: .02, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false}));
+holo.add(motes);
+
+/* ---------------- Onyx (Blender model, rigged: sit_type and sit_wave) ---------------- */
+let onyx = null, holoOnyx = null, mixer = null, acts = {}, headBone = null, headRest = null, glance = 0;
+const FACE_CAM = .62, FACE_DESK = Math.PI;                   // swivel angles: toward the visitor / toward the desk
+let swivelTo = FACE_DESK, waving = false, idle = 0;
+const loadBar = document.getElementById('load');
+new GLTFLoader().load('onyx.glb', g => {
+  onyx = g.scene;
+  onyx.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone && o.name === 'head') { headBone = o; headRest = o.quaternion.clone(); } });
+  holoOnyx = onyx.clone(true);
+  holoOnyx.traverse(o => { if (o.isMesh) { o.material = holoMat; o.castShadow = false; } });
+  holoOnyx.position.set(0, .27, 0); holoOnyx.scale.setScalar(1.3); holo.add(holoOnyx);
+  seatG.add(onyx);
+  swivel.rotation.y = FACE_DESK;
+  mixer = new THREE.AnimationMixer(onyx);
+  g.animations.forEach(c => acts[c.name] = mixer.clipAction(c));
+  if (acts.sit_type) acts.sit_type.play();
+  if (acts.sit_wave) { acts.sit_wave.setLoop(THREE.LoopOnce); acts.sit_wave.clampWhenFinished = false; }
+  mixer.addEventListener('finished', e => { if (e.action === acts.sit_wave) { e.action.fadeOut(.35); acts.sit_type.reset().fadeIn(.35).play(); waving = false; swivelTo = FACE_DESK; } });
+  document.getElementById('loader').classList.add('done');
+  setTimeout(wave, 2200);                                   // works first, then turns to wave once
+}, e => { if (e.total) loadBar.style.width = (e.loaded / e.total * 100) + '%'; }, err => { console.error(err); document.getElementById('loader').classList.add('done'); });
+function wave(){
+  if (!acts.sit_wave || waving) return;
+  waving = true; swivelTo = FACE_CAM;
+  setTimeout(() => { acts.sit_type.fadeOut(.3); acts.sit_wave.reset().fadeIn(.3).play(); }, 600);
+}
+window.__wave = () => wave();
+
+/* ---------------- scroll: room → hologram, then the page takes over ---------------- */
+const camA = {pos: new THREE.Vector3(2.9, 2.5, 3.7), look: new THREE.Vector3(-.4, .6, -.8)};
+const camB = {pos: new THREE.Vector3(40.4, 1.8, 4.6), look: new THREE.Vector3(38.6, .9, -1.4)};
+const fade = document.getElementById('fade'), hdr = document.querySelector('header'), workSec = document.getElementById('work');
+const mouse = new THREE.Vector2(), target = new THREE.Vector3();
+addEventListener('pointermove', e => mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1));
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); frameRoom(); });
+function frameRoom(){ // keep the room on the right on wide screens, centred lower on phones
+  const narrow = innerWidth < 760; camA.look.set(narrow ? -.3 : -1.8, narrow ? 1.4 : .62, -1.15); camB.look.set(narrow ? 40 : 38.7, narrow ? 1.9 : 1.35, 0); }
+frameRoom();
+let skillsShown = false;
+const ease = t => t * t * (3 - 2 * t);
+const clock = new THREE.Clock();
+function frame(){
+  const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
+  const vh = innerHeight, y = scrollY;
+  const p = Math.min(1, Math.max(0, (y - vh * .25) / (vh * .6)));           // 0 = room, 1 = hologram
+  const sw = p < .5 ? 0 : 1;                                                   // jump while the screen is faded
+  fade.style.opacity = Math.max(0, 1 - Math.abs(p - .5) * 5).toFixed(3);
+  const from = sw ? camB : camA, k = sw ? ease((p - .5) * 2) : ease(p * 2);
+  const pos = from.pos.clone(), look = from.look.clone();
+  if (!sw) { pos.lerp(new THREE.Vector3(.6, 1.3, .9), k * .6); look.lerp(new THREE.Vector3(-.3, .6, -1.2), k * .6); }
+  else { pos.add(new THREE.Vector3(0, .4, 1.6).multiplyScalar(1 - k)); }
+  pos.x += mouse.x * .18; pos.y += mouse.y * .1;
+  camera.position.copy(pos); camera.lookAt(look);
+  // page sections after the hologram cover the canvas
+  hdr.classList.toggle('light', y > workSec.offsetTop - 60);
+  canvas.style.opacity = y > workSec.offsetTop ? 0 : 1;
+  document.getElementById('aboutIn').classList.toggle('on', p > .7);
+  if (!skillsShown && p > .85) { skillsShown = true; document.querySelectorAll('.bar i').forEach(i => i.style.width = i.dataset.w + '%'); }
+  if (mixer) {
+    if (headBone) headBone.quaternion.copy(headRest);
+    mixer.update(dt);
+    if (!waving && p < .1 && (idle += dt) > 20) { idle = 0; wave(); }
+    let d = swivelTo - swivel.rotation.y; swivel.rotation.y += d * Math.min(1, dt * 3.2);
+    glance += (mouse.x * .3 - glance) * Math.min(1, dt * 4); if (headBone) headBone.rotateY(glance);
+  }
+  if (holoOnyx) holoOnyx.rotation.y = t * .35;
+  holoMat.uniforms.t.value = t;
+  panels.forEach((p, i) => { p.position.y += Math.sin(t * 1.2 + i * 2) * .0015; });
+  const arr = motes.geometry.attributes.position.array; for (let i = 1; i < arr.length; i += 3) { arr[i] += .004; if (arr[i] > 2.8) arr[i] = .3; } motes.geometry.attributes.position.needsUpdate = true;
+  beam.material.opacity = .06 + Math.sin(t * 3) * .015;
+  room.visible = !sw; holo.visible = !!sw;
+  renderer.render(scene, camera); requestAnimationFrame(frame);
+}
+frame();
+// sections ease in as they scroll into view
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .18});
+document.querySelectorAll('#work .eyebrow, #work h2, .stats, .card, .arrows, #contact .eyebrow, #contact h2, .form, .portrait').forEach((el, i) => { el.classList.add('reveal'); el.style.transitionDelay = (i % 3) * .08 + 's'; io.observe(el); });
+// case studies
+const CASES = {
+  crema: {img: 'crema.jpg', tag: 'Machine learning · DeFi', title: 'Crema Signal', url: 'https://crema-signal.vercel.app',
+    stats: [['551', 'funded projects tracked'], ['802', 'funding rounds'], ['269', 'past projects tested'], ['0.76', 'ranking score (AUC)']],
+    problem: 'New crypto projects raise money every week. Most fade, and a few take off, but by the time it is obvious the move is over. I wanted an early, honest read on which ones are worth watching.',
+    built: 'A Python pipeline that pulls funding rounds and deposit data from DefiLlama, learns what past winners had in common, and every week calls which newly funded projects are likely to double their deposits within 12 weeks. Every call is published, then graded when its 12 weeks are up.',
+    result: 'Tested on 269 past projects (47 of them doubled), the model puts a future winner above a loser about 76% of the time, and 80% on newer data. It retrains itself every Monday and updates the live site with no manual work.',
+    stack: ['Python', 'Machine learning', 'DefiLlama data', 'GitHub Actions', 'Vercel']},
+  atlas: {img: 'atlas.jpg', tag: 'NFT data · 3D', title: 'The Atlas', url: 'https://onyx-atlas.vercel.app',
+    stats: [['131,308', 'NFTs analysed'], ['13', 'CC0 collections'], ['Weekly', 'refresh']],
+    problem: 'Nobody was reading free (CC0) NFT collections as data, so I did.',
+    built: 'A pipeline that pulls every piece from the blockchain, scores rarity, finds hidden gems and gives each collection a health score. It lives in a 3D office I built with Three.js and Blender.',
+    result: '131,308 pieces across 13 collections, searchable by trait, refreshed every Monday.',
+    stack: ['Python', 'Alchemy API', 'NumPy', 'Three.js', 'Blender', 'GitHub Actions']},
+};
+const caseEl = document.getElementById('case');
+function openCase(k){ const c = CASES[k]; if (!c) return;
+  document.getElementById('caseImg').src = c.img; document.getElementById('caseImg').alt = c.title;
+  document.getElementById('caseTag').textContent = c.tag; document.getElementById('caseTitle').textContent = c.title;
+  document.getElementById('caseStats').innerHTML = c.stats.map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+  document.getElementById('caseProblem').textContent = c.problem; document.getElementById('caseBuilt').textContent = c.built; document.getElementById('caseResult').textContent = c.result;
+  document.getElementById('caseStack').innerHTML = c.stack.map(s => `<span>${s}</span>`).join(''); document.getElementById('caseLink').href = c.url;
+  caseEl.hidden = false; document.body.style.overflow = 'hidden'; caseEl.querySelector('.case-x').focus(); }
+function closeCase(){ caseEl.hidden = true; document.body.style.overflow = ''; }
+document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openCase(b.dataset.open));
+document.querySelectorAll('.card .cover').forEach(c => { c.style.cursor = 'pointer'; c.onclick = () => openCase(c.closest('.card').dataset.case); });
+caseEl.querySelector('.case-x').onclick = closeCase; caseEl.onclick = e => { if (e.target === caseEl) closeCase(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && !caseEl.hidden) closeCase(); });
+// carousel arrows and the contact form (sends the message to Telegram)
+const cards = document.querySelector('.cards'), prev = document.getElementById('prev'), next = document.getElementById('next');
+const step = () => cards.querySelector('.card').offsetWidth + 26;
+function arrows(){ prev.disabled = cards.scrollLeft < 4; next.disabled = cards.scrollLeft + cards.clientWidth >= cards.scrollWidth - 4; }
+prev.onclick = () => cards.scrollBy({left: -step(), behavior: 'smooth'}); next.onclick = () => cards.scrollBy({left: step(), behavior: 'smooth'});
+cards.addEventListener('scroll', arrows); addEventListener('resize', arrows); arrows();
+// contact form: sends to your email through Formspree once FORMSPREE is filled in (falls back to Telegram until then)
+const FORMSPREE = 'https://formspree.io/f/xzegyqzz';   // paste the form link here, e.g. https://formspree.io/f/abcdwxyz
+document.getElementById('form').addEventListener('submit', async e => { e.preventDefault(); const form = e.target, f = new FormData(form), note = document.getElementById('note'), btn = form.querySelector('button[type=submit]');
+  if (FORMSPREE) {
+    btn.disabled = true; btn.textContent = 'Sending…';
+    try { const r = await fetch(FORMSPREE, {method: 'POST', body: f, headers: {Accept: 'application/json'}});
+      if (r.ok) { form.reset(); note.textContent = 'Thanks! Your message is on its way. I will get back to you soon.'; }
+      else note.textContent = 'That did not go through. Please try again, or message me on Telegram.'; }
+    catch { note.textContent = 'No connection right now. Please try again, or message me on Telegram.'; }
+    btn.disabled = false; btn.textContent = 'Submit'; return;
+  }
+  const text = `Hi Onyx, I'm ${f.get('name')}${f.get('email') ? ' (' + f.get('email') + ')' : ''}.\n\n${f.get('msg')}`;
+  try { await navigator.clipboard.writeText(text); note.textContent = 'Message copied. Paste it in the Telegram chat that just opened.'; }
+  catch { note.textContent = 'Telegram is opening. Send your message there.'; }
+  window.open('https://t.me/onyx_defi', '_blank', 'noopener'); });
+/* ---------------- music: original slow jazz, made live in the browser ---------------- */
+const menu = document.getElementById('menu');
+document.getElementById('menuBtn').onclick = () => menu.classList.toggle('open');
+menu.querySelectorAll('a').forEach(a => a.onclick = () => menu.classList.remove('open'));
+window.__site = {get ready(){ return !!onyx; }};
+</script>
+</body>
+</html>
