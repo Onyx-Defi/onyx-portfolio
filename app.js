@@ -32,7 +32,7 @@ async function plate(name,file,dep,cam,scene,order,blink){const t=await TL.loadA
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(ix);
  const m=new T.MeshBasicMaterial({map:t,toneMapped:false,fog:false,blending:order?T.CustomBlending:T.NormalBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,depthWrite:false,depthTest:false,side:T.DoubleSide});
  if(blink)m.onBeforeCompile=q=>{q.uniforms.t=time;q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nuniform float t;').replace('#include <map_fragment>',`#include <map_fragment>
-  {float l=max(diffuseColor.r,diffuseColor.g);float rk=(step(vMapUv.x,.415)+step(.785,vMapUv.x)*step(vMapUv.y,.56))*step(.22,vMapUv.y);vec2 c=floor(vMapUv*vec2(330.,150.));float h=fract(sin(dot(c,vec2(12.98,78.23)))*43758.5);float on=step(.35,fract(h*7.+t*(.25+h*1.6)));diffuseColor.rgb*=mix(1.,mix(.16,1.35,on),clamp(rk,0.,1.)*smoothstep(.30,.55,l)*step(vMapUv.y,.80));}`)};
+  {float l=max(diffuseColor.r,diffuseColor.g);float rk=(step(vMapUv.x,.415)+step(.785,vMapUv.x)*step(vMapUv.y,.56))*step(.22,vMapUv.y);vec2 c=floor(vMapUv*vec2(330.,150.));float h=fract(sin(dot(c,vec2(12.98,78.23)))*43758.5);float on=step(.35,fract(h*7.+t*.125*(1.+floor(h*9.))));diffuseColor.rgb*=mix(1.,mix(.16,1.35,on),clamp(rk,0.,1.)*smoothstep(.30,.55,l)*step(vMapUv.y,.80));}`)};
  const o=new T.Mesh(g,m);o.renderOrder=-10+order;o.frustumCulled=false;scene.add(o);return plates[name]=o}
 const time={value:0};
 {const m=new T.Mesh(new T.BoxGeometry(7,.04,1.44),new T.MeshBasicMaterial({colorWrite:false}));m.position.set(0,.73,.88);m.renderOrder=-5;S.add(m)}
@@ -90,7 +90,7 @@ const M={
 M.handL=M.handR=detail(P({color:0x2a1d18,roughness:.55,envMapIntensity:.7,sheen:.5,sheenRoughness:.5,sheenColor:0x8a5a44}),'return .006*fb(p*28.);','diffuseColor.rgb*=mix(.45,1.1,vA);');
 M.armR=M.armL=M.sleeves;M.vest.envMapIntensity=1.05;M.handL.color.set(0x4d372c);M.handL.envMapIntensity=.9;
 const onyx=new T.Group(),head=new T.Group();S.add(onyx);onyx.scale.setScalar(SC);onyx.position.copy(EYE);onyx.add(head);onyx.visible=false;
-const narrow=()=>innerWidth/innerHeight<1.1,qWide=new T.Quaternion,qSlim=new T.Quaternion;
+const narrow=()=>innerWidth/innerHeight<.7,qWide=new T.Quaternion,qSlim=new T.Quaternion;
 const J={S:V(-1.55,-2.85,-.4),E:V(-2.35,-3.95,.60)},WR=V(-.60,-4.14,2.18),u0=J.E.clone().sub(J.S),f0=WR.clone().sub(J.E),smooth=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 const HS=1.45,LN=[.41,.48,.45,.36],FZ=i=>.2175-.145*i;
 function mkHand(side){const X=V(-.62*side,0,.78).normalize(),N=V(-.78*side,0,-.62).normalize(),O=V(.375*side,side<0?-4.09:-4.195,2.56),K=X.clone().cross(N).normalize(),at=(x,y,z)=>O.clone().addScaledVector(X,x*HS).addScaledVector(N,-y*HS).add(V(0,z*HS,0));
@@ -122,9 +122,9 @@ function grow(f,parent,off){const U=off?{...FU,lc:{value:FU.lc.value.map(c=>c.cl
   }`});
  const h=new T.Mesh(g,m);h.frustumCulled=false;if(off)h.position.copy(off).negate();parent.add(h)}
 const HM=new T.ShaderMaterial({transparent:true,depthWrite:true,blending:T.AdditiveBlending,uniforms:{t:time,g:{value:0}},vertexShader:`attribute float ao;varying vec3 n,v,o;varying float a;uniform float t,g;void main(){o=position;a=ao;vec3 p=position;float b=floor(p.y*3.);float gl=step(.965,fract(sin(b*17.+floor(t*7.)*3.1)*437.5))*g;p.x+=gl*.28*sin(b*9.);vec4 w=modelMatrix*vec4(p,1.);n=normalize(mat3(modelMatrix)*normal);v=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform float t;varying vec3 n,v,o;varying float a;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}void main(){float nv=abs(dot(n,v));float f=pow(1.-nv,2.4);float l=max(0.,dot(n,normalize(vec3(-.5,.6,.75))));float s=.80+.20*sin(o.y*62.-t*3.);float sweep=exp(-pow((fract(t*.16)*7.-5.-o.y)/.16,2.));float cut=smoothstep(-4.4,-2.9,o.y);float dz=step(h(floor(vec2(atan(o.x,o.z)*26.,o.y*14.))),cut);vec3 c=mix(vec3(1.,.36,.09),vec3(1.,.78,.48),clamp(l*.55+f*.7+sweep*.5,0.,1.));gl_FragColor=vec4(c,(.035+.95*l*l*a+.75*f*(.4+.6*a)+sweep*.5)*s*dz*(.45+.55*cut));}`});
+ fragmentShader:`uniform float t;varying vec3 n,v,o;varying float a;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}void main(){float nv=abs(dot(n,v));float f=pow(1.-nv,2.4);float l=max(0.,dot(n,normalize(vec3(-.5,.6,.75))));float s=.80+.20*sin(o.y*62.-t*3.14159);float sweep=exp(-pow((fract(t*.125)*7.-5.-o.y)/.16,2.));float cut=smoothstep(-4.4,-2.9,o.y);float dz=step(h(floor(vec2(atan(o.x,o.z)*26.,o.y*14.))),cut);vec3 c=mix(vec3(1.,.36,.09),vec3(1.,.78,.48),clamp(l*.55+f*.7+sweep*.5,0.,1.));gl_FragColor=vec4(c,(.035+.95*l*l*a+.75*f*(.4+.6*a)+sweep*.5)*s*dz*(.45+.55*cut));}`});
 const holo=new T.Group();holo.position.set(.85,1.66,0);holo.scale.setScalar(.20);LAB.add(holo);
-async function loadOnyx(){let buf;if(PRE['onyx.bin'])buf=b64(PRE['onyx.bin']);else{const r=await fetch('onyx.bin'),len=+r.headers.get('content-length')||2668493,rd=r.body.getReader(),parts=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(bar)bar.style.width=Math.min(100,got/len*100)+'%'}buf=await new Blob(parts).arrayBuffer()}
+async function loadOnyx(){let buf;if(PRE['onyx.dat'])buf=b64(PRE['onyx.dat']);else{const r=await fetch('onyx.dat'),len=+r.headers.get('content-length')||2668493,rd=r.body.getReader(),parts=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(bar)bar.style.width=Math.min(100,got/len*100)+'%'}buf=await new Blob(parts).arrayBuffer()}
  const raw=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),hl=new Uint32Array(raw,0,1)[0],H=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,4,hl))),base=4+hl+(4-hl%4)%4,D={};
  const at=(o,n,A)=>new A(raw.slice(base+o,base+o+n*A.BYTES_PER_ELEMENT));
  // undo the packing: byte planes -> zigzag -> running sum
@@ -163,7 +163,7 @@ function armTo(side,u,f,hx,hn){const m=side<0?v=>v.clone():mir,a=m(u0),b=m(f0),H
 const curlTo=(H,c,d,sp=0,th=0)=>{for(let i=0;i<4;i++){H.bones[1+i*2].quaternion.setFromAxisAngle(H.K,c).premultiply(qk.setFromAxisAngle(H.N,(1.5-i)*sp*(H===HR?-1:1)));H.bones[2+i*2].quaternion.setFromAxisAngle(H.K,d)}H.bones[9].quaternion.setFromAxisAngle(H.K,th)};
 // Contact: elbows on the desk, fingertips together. The fingers press and tap now and then.
 const TU=V(-.38,-1.12,1.2),TF=V(1.42,1.30,1.25),TX=V(.30,.60,.74),TN=V(.93,-.12,-.33);
-function tent(t){for(const s of[-1,1])armTo(s,TU,TF,TX,TN);HL.root.position.copy(mir(HR.root.position));const k=t%8,p=.5+.5*Math.sin(t*.9);for(const H of[HR,HL]){curlTo(H,.10+.03*p,.24-.05*p,.045,-.18);if(!calm&&k<1.6)for(let i=0;i<4;i++){const l=k*2.6-i*.28;if(l>0&&l<2)H.bones[1+i*2].quaternion.premultiply(qk.setFromAxisAngle(H.K,-.20*Math.sin((l%1)*Math.PI)))}}}
+function tent(t){for(const s of[-1,1])armTo(s,TU,TF,TX,TN);HL.root.position.copy(mir(HR.root.position));const k=t%8,p=window.__rec?.5:.5+.5*Math.sin(t*.9);for(const H of[HR,HL]){curlTo(H,.10+.03*p,.24-.05*p,.045,-.18);if(!calm&&k<1.6)for(let i=0;i<4;i++){const l=k*2.6-i*.28;if(l>0&&l<2)H.bones[1+i*2].quaternion.premultiply(qk.setFromAxisAngle(H.K,-.20*Math.sin((l%1)*Math.PI)))}}}
 let nod=-9;addEventListener('onyx:nod',()=>nod=time.value);
 let wt=-1,lastWave=0;const WAVE=5.6;function wave(){if(wt<0&&onyx.visible)wt=0}
 function animWave(dt,t){lU.quaternion.identity();lF.quaternion.identity();if(wt<0){pose(0,0,0,0,0,0);return 0}wt+=dt;const q=(a,b,c,d)=>ease((wt-a)/(b-a))*(1-ease((wt-c)/(d-c))),a=q(.28,1.25,4.05,5.05),b=q(.34,1.32,3.98,5.0),c=q(.36,1.40,3.92,4.92),op=clamp(wt/.55)*(1-clamp((wt-4.85)/.6)),o=smooth(1.05,1.45,wt)*(1-smooth(3.7,4.15,wt)),ph=(wt-1.1)*8.2;
@@ -177,30 +177,29 @@ const dg=new T.BufferGeometry();dg.setAttribute('position',new T.BufferAttribute
 const PAD=V(.85,0,0);
 {const add=(g,f,v='')=>{const m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{t:time},vertexShader:'varying vec2 u;varying vec3 n,v;void main(){u=uv;vec4 w=modelMatrix*vec4(position,1.);n=normalize(mat3(modelMatrix)*normal);v=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'uniform float t;varying vec2 u;varying vec3 n,v;void main(){'+f+'}'}));m.renderOrder=2;LAB.add(m);return m};
  // light rising off the ring, and the glass
- let m=add(new T.CylinderGeometry(.575,.575,2.17,72,1,true),'float e=pow(1.-abs(dot(n,v)),3.);float g=exp(-u.y*5.5)*.55+exp(-(1.-u.y)*7.)*.35;float b=.85+.15*sin(u.x*220.+t);gl_FragColor=vec4(vec3(1.,.50,.18),(g*.42*b+e*.13));');m.position.set(.85,1.31,0);
- m=add(new T.PlaneGeometry(2.6,3.2),'vec2 q=(u-.5)*vec2(1.,1.15);float d=length(q);gl_FragColor=vec4(vec3(1.,.42,.12),exp(-d*d*17.)*.20*(.95+.05*sin(t*2.)));');m.position.set(.85,1.4,-.75);
- for(let i=0;i<3;i++){m=add(new T.RingGeometry(.30,.565,72),`vec2 q=u-.5;float r=length(q)*2.;float k=fract(t*.22+${i}./3.);gl_FragColor=vec4(vec3(1.,.55,.22),smoothstep(.06,0.,abs(r-mix(.55,1.,k)))*(1.-k)*k*2.2);`);m.rotation.x=-Math.PI/2;m.position.set(.85,.235,0)}}
+ let m=add(new T.CylinderGeometry(.575,.575,2.17,72,1,true),'float e=pow(1.-abs(dot(n,v)),3.);float g=exp(-u.y*5.5)*.55+exp(-(1.-u.y)*7.)*.35;float b=.85+.15*sin(u.x*220.);gl_FragColor=vec4(vec3(1.,.50,.18),(g*.42*b+e*.13));');m.position.set(.85,1.31,0);
+ m=add(new T.PlaneGeometry(2.6,3.2),'vec2 q=(u-.5)*vec2(1.,1.15);float d=length(q);gl_FragColor=vec4(vec3(1.,.42,.12),exp(-d*d*17.)*.20*1.);');m.position.set(.85,1.4,-.75);
+ for(let i=0;i<3;i++){m=add(new T.RingGeometry(.30,.565,72),`vec2 q=u-.5;float r=length(q)*2.;float k=fract(t*.25+${i}./3.);gl_FragColor=vec4(vec3(1.,.55,.22),smoothstep(.06,0.,abs(r-mix(.55,1.,k)))*(1.-k)*k*2.2);`);m.rotation.x=-Math.PI/2;m.position.set(.85,.235,0)}}
 const hN=420,hp=new Float32Array(hN*4);for(let i=0;i<hN;i++)hp.set([Math.random()*6.283,Math.sqrt(Math.random())*.53,Math.random(),Math.random()],i*4);
 const hg=new T.BufferGeometry();hg.setAttribute('position',new T.BufferAttribute(new Float32Array(hN*3),3));hg.setAttribute('q',new T.BufferAttribute(hp,4));
-const hpt=new T.Points(hg,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:time,px:{value:1}},vertexShader:'attribute vec4 q;uniform float t,px;varying float a;void main(){float k=fract(q.z+t*(.05+.09*q.w));float r=q.y*(1.-.25*k);float an=q.x+t*.25*(q.w-.5)+k;vec4 m=viewMatrix*vec4(.85+r*cos(an),.25+k*2.1,r*sin(an),1.);a=sin(k*3.1416)*(.35+.65*q.w);gl_Position=projectionMatrix*m;gl_PointSize=px*(5.+9.*q.w)/-m.z;}',fragmentShader:'varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(1.,.66,.34,a*smoothstep(1.,0.,d)*.9);}'}));hpt.frustumCulled=false;hpt.renderOrder=4;LAB.add(hpt);
+const hpt=new T.Points(hg,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:time,px:{value:1}},vertexShader:'attribute vec4 q;uniform float t,px;varying float a;void main(){float k=fract(q.z+t*.125);float r=q.y*(1.-.25*k);float an=q.x+k*(1.+q.w);vec4 m=viewMatrix*vec4(.85+r*cos(an),.25+k*2.1,r*sin(an),1.);a=sin(k*3.1416)*(.35+.65*q.w);gl_Position=projectionMatrix*m;gl_PointSize=px*(5.+9.*q.w)/-m.z;}',fragmentShader:'varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(1.,.66,.34,a*smoothstep(1.,0.,d)*.9);}'}));hpt.frustumCulled=false;hpt.renderOrder=4;LAB.add(hpt);
 
 /* ---------- camera, scroll, frame ---------- */
 const cam=new T.PerspectiveCamera(30,16/9,.1,40);let mx=0,my=0,cx=0,cy=0,hx=0,hy=0,tilt=0,vw=0,vh=0;
 function size(){vw=canvas.clientWidth;vh=canvas.clientHeight;R.setSize(vw,vh,false);const px=vh*pr/900;dust.material.uniforms.px.value=px;hpt.material.uniforms.px.value=px}
 // 16:9 set, covering any screen; on tall screens it slides so Onyx (or the hologram) stays in view
-function lens(c,k,z){cam.fov=c.f*2;cam.aspect=16/9;cam.zoom=z;const a=vw/vh,A=16/9;if(a<A){const f=vh*A,s=clamp((a-.62)/(1.45-.62));cam.setViewOffset(f,vh,(f-vw)*(k+(.62-k)*s),0,vw,vh)}else{const f=vw/A;cam.setViewOffset(vw,f,0,(f-vh)*.55,vw,vh)}cam.updateProjectionMatrix()}
+function lens(c,k,z){const oy=c===CAMS.desk?.97:.55;cam.fov=c.f*2;cam.aspect=16/9;cam.zoom=z;const a=vw/vh,A=16/9;if(a<A){const f=vh*A,s=clamp((a-.62)/(1.45-.62));cam.setViewOffset(f,vh,(f-vw)*(k+(.62-k)*s),0,vw,vh)}else{const f=vw/A;cam.setViewOffset(vw,f,0,(f-vh)*oy,vw,vh)}cam.updateProjectionMatrix()}
 addEventListener('resize',size);addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1});
 const sec=['#about','#work','#contact'].map($),fade=$('#fade'),hdr=$('header'),aboutIn=$('#aboutIn');let lx=0,ly=0,cur='',last=0,slow=0,fc=0,T0=performance.now(),nightWaved=false,labT=0;
 function step(now){const dt=clamp((now-last)/1000,0,.05),raw=now-last;last=now;const t=(now-T0)/1000,y=scrollY,H=innerHeight,[ab,wk,ct]=sec.map(e=>e.offsetTop);time.value=t;
  const p=clamp((y-H*.22)/(H*.62)),set=y>wk+H*.3?'night':p<.5?'day':'lab';
  // the work section covers the whole screen: nothing to draw
  const hid=y>wk+4&&y+H<ct+4;canvas.style.visibility=hid?'hidden':'';
- fade.style.opacity=set=='night'?0:clamp(1-Math.abs(p-.5)*4.2).toFixed(3);hdr.classList.toggle('light',y>wk-60&&y<ct-60);hdr.classList.toggle('dark',!(y>wk-60&&y<ct-60)&&(set!='day'));aboutIn.classList.toggle('on',p>.66);if(p>.75&&!aboutIn.dataset.s){aboutIn.dataset.s=1;document.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%')}
  if(set!=cur){cur=set;if(set!='lab')mood(set=='night'&&!!plates.nA)}if(hid)return;
- if(raw>30&&raw<500)slow++;else slow=Math.max(0,slow-1);if(slow>40&&pr>.75){pr*=.85;R.setPixelRatio(pr);size();slow=0}
+ if(raw>30&&raw<500)slow++;else slow=Math.max(0,slow-1);if(slow>40){slow=0;if(pr>.75){pr*=.85;R.setPixelRatio(pr);size()}else if(raw>70){R.setAnimationLoop(null);document.body.classList.remove('live');window.dispatchEvent(new Event('onyx:off'));return}}
  const kf=1-Math.exp(-dt*3.2);cx+=(mx-cx)*kf;cy+=(my-cy)*kf;
  if(set=='lab'){const c=CAMS.lab;lens(c,.80,1.05);cam.position.copy(c.e);cam.rotation.set(c.p,0,0);
-  holo.rotation.y=Math.sin(t*.42)*.85+cx*.25;labT+=dt;HM.uniforms.g.value=(labT%7)<.5?1:0;holo.position.y=1.66+Math.sin(t*.9)*.018;R.render(LAB,cam);return}
+  holo.rotation.y=Math.sin(t*.42)*.85+cx*.25;labT+=dt;HM.uniforms.g.value=(labT%8)<.5?1:0;holo.position.y=1.66+Math.sin(t*.9)*.018;R.render(LAB,cam);return}
  const n=set=='night',c=CAMS.desk;
  if(!calm&&onyx.visible){if(!n&&t-lastWave>13&&p<.05&&wt<0){lastWave=t;wave()}}
  onyx.position.z=n?.06:0;if(n)wt=-1;const w=n?0:animWave(dt,t);if(n)tent(t);{const b=plates.dB1;if(b){b.material.opacity=w;b.visible=w>.003&&!night}}
@@ -210,9 +209,13 @@ function step(now){const dt=clamp((now-last)/1000,0,.05),raw=now-last;last=now;c
  steam.material.uniforms.t.value=dust.material.uniforms.t.value=t;dust.material.opacity=1;dust.visible=steam.visible=!n;if(fc%600==1)drawCal();lens(c,vw/vh<1.1?.725:.792,1.02);cam.position.copy(c.e);cam.rotation.set(c.p,0,0);R.render(S,cam)}
 canvas.style.cursor='pointer';$('#hero').addEventListener('click',e=>{if(!e.target.closest('a,button')&&e.clientX>innerWidth*.45)wave()});
 
-async function start(){size();try{await Promise.all([plate('dA','day-room.jpg',DEP.dA,CAMS.desk,S,0),plate('dB0','day-desk.webp',DEP.dB,CAMS.desk,S,1),loadOnyx()])}catch(e){console.error(e);document.body.classList.add('still');return}
- await new Promise(q=>requestAnimationFrame(q));mood(false);size();lens(CAMS.desk,innerWidth/innerHeight<1.1?.725:.792,1.02);if(R.compileAsync)await Promise.race([R.compileAsync(S,cam),new Promise(q=>setTimeout(q,45000))]);drawScreen(0);drawCal();animWave(0,0);T0=last=performance.now();lastWave=-11.2;document.body.classList.add('live');if(!window.__still)R.setAnimationLoop(step);window.__on=1;
+// used only to film the fallback clips
+function rec(set,s,dur){const ph=6.28318*s/dur;time.value=s;if(set=='lab'){lens(CAMS.lab,vw/vh<1.1?1.0:.80,1.05);cam.position.copy(CAMS.lab.e);cam.rotation.set(CAMS.lab.p,0,0);HM.uniforms.g.value=0;holo.rotation.y=Math.sin(ph)*.6;holo.position.y=1.66;R.render(LAB,cam);return}
+ const n=set=='night',c=CAMS.desk;mood(n);let w=0;onyx.position.z=n?.06:0;if(n)tent(s);else{wt=s-.25;if(wt<0||wt>=WAVE)wt=-1;w=animWave(0,s)}{const b=plates.dB1;b.material.opacity=w;b.visible=w>.003&&!n}
+ head.rotation.set(n?.045:.02,n?-.03:-.05-.09*w,-.075*w);onyx.scale.set(SC,SC*(1+.0022*Math.sin(ph)),SC*(1+.004*Math.sin(ph)));onyx.rotation.z=w*.012;drawScreen(30);dust.visible=steam.visible=false;R.shadowMap.needsUpdate=true;cal.visible=false;lens(c,vw/vh<1.1?.80:.792,1.02);cam.position.copy(c.e);cam.rotation.set(c.p,0,0);R.render(S,cam);cal.updateWorldMatrix(true,false);cam.updateMatrixWorld();return [[-.091,.07],[.091,.07],[.091,-.07],[-.091,-.07]].map(([x,y])=>{const v=V(x,y,0).applyMatrix4(cal.matrixWorld).project(cam);return[(v.x*.5+.5)*vw,(.5-v.y*.5)*vh]})}
+async function start(){size();try{await Promise.all([plate('dA','day-room.jpg',DEP.dA,CAMS.desk,S,0),plate('dB0','day-desk.webp',DEP.dB,CAMS.desk,S,1),loadOnyx()])}catch(e){console.error(e);window.dispatchEvent(new Event('onyx:off'));return}
+ await new Promise(q=>requestAnimationFrame(q));mood(false);size();lens(CAMS.desk,innerWidth/innerHeight<1.1?.725:.792,1.02);if(R.compileAsync)await Promise.race([R.compileAsync(S,cam),new Promise(q=>setTimeout(q,45000))]);drawScreen(0);drawCal();animWave(0,0);T0=last=performance.now();lastWave=-11.2;if(window.__noLive)return;document.body.classList.add('live');window.dispatchEvent(new Event('onyx:live'));if(!window.__still)R.setAnimationLoop(step);window.__on=1;
  // the other sets load quietly once the first one is up
  plate('dB1','day-desk-wave.webp',DEP.dB,CAMS.desk,S,2).then(o=>{o.visible=false});plate('lab','lab.jpg',DEP.lab,CAMS.lab,LAB,0,true).then(()=>R.compileAsync&&R.compileAsync(LAB,cam));
  await Promise.all([plate('nA','night-room.jpg',DEP.dA,CAMS.desk,S,0),plate('nB0','night-desk.webp',DEP.dB,CAMS.desk,S,1)]).then(a=>{a.forEach(o=>o.visible=false);if(cur=='night'){night=null;mood(true)}});window.__all=1}
-window.__test={step,wave,set:(w)=>{wt=w},R};start();
+window.__test={rec,step,wave,set:(w)=>{wt=w},R};start();

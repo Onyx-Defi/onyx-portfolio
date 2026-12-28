@@ -160,16 +160,32 @@
     #work{border-radius:28px;padding:90px 20px 100px}
     #contact{padding:50vh 18px 80px;justify-content:flex-end}#contact::after{content:"";position:absolute;inset:38% 0 0;background:linear-gradient(#0d060300,#0d0603d9 45%);z-index:-1}.contact-row{max-width:none}
   }
-  /* a finished picture shows straight away; the live 3D fades in over it once it has downloaded */
-  #poster{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;object-fit:cover;object-position:62% 55%;z-index:0;display:block}
-  @media(max-aspect-ratio:11/10){#poster{object-position:72.5% 50%}}
-  #gl{opacity:0;transition:opacity .9s ease}.live #gl{opacity:1}
-  #loader{inset:auto 0 0 0;height:3px;background:#0002;display:block;pointer-events:none;transition:opacity .6s}#loader i{height:3px}.live #loader,.still #loader{opacity:0}
-  body:not(.live) #about{background:#0d0503 url(lab.jpg) 70% 50%/cover}body:not(.live) #contact{background:#120805 url(night-room.jpg) 60% 50%/cover}
+  /* the rooms: a finished picture first, then a clip, then (on laptops that can run it) the live 3D on top */
+  html{background:#0d0503;overscroll-behavior-y:none}
+  #stage{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:0;background:#0d0503;overflow:hidden}
+  .set{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}.set.on{opacity:1;visibility:visible;transition:opacity .5s}
+  .set img,.set video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 97%;display:block}.set video{opacity:0;transition:opacity .4s}.set video.up{opacity:1}
+  .set[data-set=lab] img,.set[data-set=lab] video{object-position:62% 55%}
+  .cal{position:absolute;left:0;top:0;width:546px;height:420px;transform-origin:0 0;mix-blend-mode:multiply;z-index:2;pointer-events:none}
+  @media(max-aspect-ratio:11/10){
+    #stage{background:#150906}
+    .set img,.set video{inset:0 0 auto;height:min(125vw,66%);object-position:50% 100%!important}
+    .set::after{content:"";position:absolute;z-index:3;left:0;right:0;top:calc(min(125vw,66%) - 60px);height:62px;background:linear-gradient(#15090600,#150906)}
+    .cal{display:none}
+    @media(max-height:740px){.hero-text h1{font-size:33px;margin-bottom:8px}.hero-text p{margin-bottom:16px}#hero{padding-bottom:18px!important}#hero .btn{padding:12px 24px}}
+    #hero::before,#contact::after{display:none!important}
+    #hero{min-height:100svh;padding-bottom:max(28px,5svh)!important}
+    #contact{padding-top:min(128vw,68svh)!important}}
+  #gl{opacity:0;transition:opacity .9s ease;pointer-events:none}.live #gl{opacity:1}
+  #loader{display:none}
 </style>
 </head>
 <body class="ready">
-<img id="poster" src="poster.jpg" alt="" fetchpriority="high">
+<div id="stage" aria-hidden="true">
+  <div class="set on" data-set="hero"><picture><source media="(max-aspect-ratio:11/10)" srcset="hero-m.jpg"><img src="hero.jpg" alt="" fetchpriority="high"></picture></div>
+  <div class="set" data-set="lab"><picture><source media="(max-aspect-ratio:11/10)" srcset="lab-m.jpg"><img src="lab.jpg" alt=""></picture></div>
+  <div class="set" data-set="contact"><picture><source media="(max-aspect-ratio:11/10)" srcset="contact-m.jpg"><img src="contact.jpg" alt=""></picture></div>
+</div>
 <canvas id="gl"></canvas>
 <div id="fade"></div>
 <div id="loader"><i id="load"></i></div>
@@ -271,7 +287,59 @@
 <footer><span class="f-name">© 2026 <b>Onyx</b></span><span class="f-role">On-Chain Data Analyst <i>•</i> Data Scientist</span></footer>
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script type="module" src="app.js"></script>
+<script>
+/* The page itself: which room is showing, the skill bars, the menu bar colour and the clips of Onyx.
+   None of this needs the live 3D. Laptops then try the live 3D and swap it in only if it runs well. */
+(() => {
+  const $ = s => document.querySelector(s), mq = matchMedia('(max-aspect-ratio:11/10)');   // tall screen = phone pictures, wide = laptop pictures
+  const saver = navigator.connection && navigator.connection.saveData;
+  const about = $('#about'), work = $('#work'), contact = $('#contact'), hdr = $('header'), fade = $('#fade'), inn = $('#aboutIn');
+  const U = n => window.__A && window.__A[n] || n;
+  const sets = {}; document.querySelectorAll('.set').forEach(e => sets[e.dataset.set] = {el: e, name: e.dataset.set});
+  const gap = {hero: 7000, lab: 0, contact: 5000};
+  let cur = '', clips = false;
+  // desk calendar: today's date, printed onto the blank page in the picture (corners measured on the 1280 x 720 shot)
+  const Q = [[1109.6,566.3],[1226.7,573.3],[1227.2,660.3],[1108.6,651.2]], cals = [];
+  function calendar(){
+    for (const n of ['hero', 'contact']) { const c = document.createElement('canvas'); c.className = 'cal'; c.width = 546; c.height = 420; sets[n].el.append(c); cals.push(c); }
+    printDate(); placeCal(); setInterval(printDate, 60000); if (document.fonts) document.fonts.ready.then(printDate); addEventListener('resize', placeCal);
+  }
+  function printDate(){ const d = new Date, f = o => d.toLocaleDateString('en-GB', o); for (const c of cals) { const g = c.getContext('2d'), mid = (t, y) => g.fillText(t, (546 - g.measureText(t).width) / 2, y);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 546, 420); g.fillStyle = '#c4511c'; g.fillRect(0, 34, 546, 78); g.fillStyle = '#fff'; g.font = '700 46px Poppins,sans-serif'; mid(f({month: 'long'}).toUpperCase(), 90);
+    g.fillStyle = '#1d120c'; g.font = '700 218px Poppins,sans-serif'; mid(String(d.getDate()), 316); g.fillStyle = '#5a4436'; g.font = '700 44px Poppins,sans-serif'; mid(f({weekday: 'long'}), 388); } }
+  function placeCal(){ const st = $('#stage'), w = st.clientWidth, h = st.clientHeight, k = Math.max(w / 1280, h / 720), ox = (w - 1280 * k) * .62, oy = (h - 720 * k) * .97;
+    const [a, b, c, d] = Q.map(p => [p[0] * k + ox, p[1] * k + oy]), W = 546, H = 420, sx = a[0] - b[0] + c[0] - d[0], sy = a[1] - b[1] + c[1] - d[1], x1 = b[0] - c[0], x2 = d[0] - c[0], y1 = b[1] - c[1], y2 = d[1] - c[1], D = x1 * y2 - x2 * y1, g = (sx * y2 - x2 * sy) / D, i = (x1 * sy - sx * y1) / D;
+    const m = [(b[0] - a[0] + g * b[0]) / W, (b[1] - a[1] + g * b[1]) / W, 0, g / W, (d[0] - a[0] + i * d[0]) / H, (d[1] - a[1] + i * d[1]) / H, 0, i / H, 0, 0, 1, 0, a[0], a[1], 0, 1];
+    cals.forEach(e => e.style.transform = 'matrix3d(' + m.map(v => +v.toFixed(8)).join(',') + ')'); }
+  const play = v => { const p = v.play(); if (p) p.catch(() => {}); };
+  function clip(s){
+    if (s.v || saver) return; const v = s.v = document.createElement('video');
+    v.muted = v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.loop = s.name === 'lab'; v.src = U(s.name + (mq.matches ? '-m' : '') + '.mp4');
+    v.onplaying = () => v.classList.add('up'); v.oncanplay = () => { if (cur === s.name && v.paused && !v.ended) play(v); };
+    v.onended = () => { s.t = setTimeout(() => { if (cur === s.name && s.v === v) play(v); }, gap[s.name]); };
+    s.el.append(v);
+  }
+  // window turned or resized from tall to wide (or back): swap to the matching clips
+  function swap(){ for (const k in sets) { const s = sets[k]; if (s.v) { clearTimeout(s.t); s.v.onended = s.v.oncanplay = null; s.v.pause(); s.v.remove(); s.v = null; } } if (clips) clip(sets[cur]); placeCal(); }
+  function show(n){ if (n === cur && sets[n].on) return; const old = sets[cur]; if (old && old.v) old.v.pause(); cur = n; for (const k in sets) { sets[k].on = k === n; sets[k].el.classList.toggle('on', k === n); }
+    if (clips) { clip(sets[n]); const v = sets[n].v; if (v) { if (v.ended || n === 'contact') v.currentTime = 0; play(v); } } }
+  function tick(){
+    const y = scrollY, H = innerHeight, p = Math.min(1, Math.max(0, (y - H * .22) / (H * .62))), wk = work.offsetTop, ct = contact.offsetTop;
+    show(y > wk + H * .3 ? 'contact' : p < .5 ? 'hero' : 'lab');
+    fade.style.opacity = y > wk ? 0 : Math.min(1, Math.max(0, 1 - Math.abs(p - .5) * 4.2)).toFixed(3);
+    hdr.classList.toggle('light', y > wk - 60 && y < ct - 60); inn.classList.toggle('on', p > .66);
+    if (p > .7 && !inn.dataset.s) { inn.dataset.s = 1; document.querySelectorAll('.bar i').forEach(b => b.style.width = b.dataset.w + '%'); }
+  }
+  addEventListener('scroll', tick, {passive: true}); addEventListener('resize', tick); tick();
+  calendar();
+  mq.addEventListener ? mq.addEventListener('change', swap) : mq.addListener(swap);
+  function startClips(){ if (clips) return; clips = true; clip(sets[cur]); }
+  const nudge = () => { const v = clips && sets[cur].v; if (v && v.paused && !v.ended) play(v); };   // some browsers hold a video until the first touch or scroll
+  ['pointerdown', 'touchstart', 'scroll', 'keydown'].forEach(e => addEventListener(e, nudge, {passive: true}));
+  $('#hero').addEventListener('click', e => { const v = sets.hero.v; if (v && !e.target.closest('a,button') && v.ended) { clearTimeout(sets.hero.t); v.currentTime = 0; play(v); } });
+  if (!window.__noAuto) { if (document.readyState === 'complete') startClips(); else addEventListener('load', startClips); setTimeout(startClips, 4000); }
+})();
+</script>
 <script type="module">
 // sections ease in as they scroll into view
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .18});
