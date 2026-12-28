@@ -160,12 +160,19 @@
     #work{border-radius:28px;padding:90px 20px 100px}
     #contact{padding:50vh 18px 80px;justify-content:flex-end}#contact::after{content:"";position:absolute;inset:38% 0 0;background:linear-gradient(#0d060300,#0d0603d9 45%);z-index:-1}.contact-row{max-width:none}
   }
+  /* a finished picture shows straight away; the live 3D fades in over it once it has downloaded */
+  #poster{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;object-fit:cover;object-position:62% 55%;z-index:0;display:block}
+  @media(max-aspect-ratio:11/10){#poster{object-position:72.5% 50%}}
+  #gl{opacity:0;transition:opacity .9s ease}.live #gl{opacity:1}
+  #loader{inset:auto 0 0 0;height:3px;background:#0002;display:block;pointer-events:none;transition:opacity .6s}#loader i{height:3px}.live #loader,.still #loader{opacity:0}
+  body:not(.live) #about{background:#0d0503 url(lab.jpg) 70% 50%/cover}body:not(.live) #contact{background:#120805 url(night-room.jpg) 60% 50%/cover}
 </style>
 </head>
-<body>
+<body class="ready">
+<img id="poster" src="poster.jpg" alt="" fetchpriority="high">
 <canvas id="gl"></canvas>
 <div id="fade"></div>
-<div id="loader"><div><i id="load"></i></div></div>
+<div id="loader"><i id="load"></i></div>
 <header><a class="logo" href="#hero" aria-label="Back to top"><img src="onyx.jpg" alt="Onyx"></a><div class="hbtns"><button id="menuBtn" type="button" aria-label="Menu">☰</button></div><nav id="menu"><a href="#about">About</a><a href="#work">Work</a><a href="#contact">Contact</a></nav></header>
 
 <section id="hero">
@@ -263,7 +270,7 @@
 </div>
 <footer><span class="f-name">© 2026 <b>Onyx</b></span><span class="f-role">On-Chain Data Analyst <i>•</i> Data Scientist</span></footer>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script type="module" src="app.js"></script>
 <script type="module">
 // sections ease in as they scroll into view
