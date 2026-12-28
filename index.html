@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Onyx</title>
 <meta name="description" content="Onyx, on-chain data analyst and data scientist. I turn blockchain data into clear answers: Crema Signal and The Atlas.">
-<link rel="icon" href="onyx.jpg">
+<link rel="icon" href="logo.webp">
+<link rel="preload" as="image" href="hero.webp" type="image/webp" media="(min-aspect-ratio:110001/100000)" fetchpriority="high">
+<link rel="preload" as="image" href="hero-m.webp" type="image/webp" media="(max-aspect-ratio:11/10)" fetchpriority="high">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://onyx-data-portfolio.vercel.app/">
 <meta property="og:title" content="Onyx — on-chain data analyst">
@@ -18,7 +20,7 @@
 <meta name="twitter:image" content="https://onyx-data-portfolio.vercel.app/share.jpg">
 <meta name="claude:search" content="Portfolio for Onyx, an on-chain data analyst. Opens on a realistic 3D ape at a sunlit desk who waves, then a dark lab with his hologram and skills, project cards with live links, and a contact form in the same room at night.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   :root{--cream:#f4ece1;--cink:#2a1a14;--bg:#160b09;--bg2:#21110d;--red:#8e2a1f;--amber:#ff9a52;--ink:#f6ece4;--dim:#b9a397;--card:#241310}
   *{box-sizing:border-box}
@@ -178,18 +180,22 @@
     #contact{padding-top:min(128vw,68svh)!important}}
   #gl{opacity:0;transition:opacity .9s ease;pointer-events:none}.live #gl{opacity:1}
   #loader{display:none}
+  /* hologram: a still picture with a soft, slow glow */
+  .set[data-set=lab]::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 17vw 46vh at 67% 50%,#ff8a3a55,#ff8a3a00 72%);mix-blend-mode:screen;animation:holo 5s ease-in-out infinite}
+  @media(max-aspect-ratio:11/10){.set[data-set=lab]::before{background:radial-gradient(ellipse 42vw 30vh at 38% 27%,#ff8a3a55,#ff8a3a00 72%)}}
+  @keyframes holo{0%,100%{opacity:.25}50%{opacity:1}}
 </style>
 </head>
 <body class="ready">
 <div id="stage" aria-hidden="true">
-  <div class="set on" data-set="hero"><picture><source media="(max-aspect-ratio:11/10)" srcset="hero-m.jpg"><img src="hero.jpg" alt="" fetchpriority="high"></picture></div>
-  <div class="set" data-set="lab"><picture><source media="(max-aspect-ratio:11/10)" srcset="lab-m.jpg"><img src="lab.jpg" alt=""></picture></div>
-  <div class="set" data-set="contact"><picture><source media="(max-aspect-ratio:11/10)" srcset="contact-m.jpg"><img src="contact.jpg" alt=""></picture></div>
+  <div class="set on" data-set="hero"><picture><source media="(max-aspect-ratio:11/10)" srcset="hero-m.webp"><img src="hero.webp" alt="" fetchpriority="high"></picture></div>
+  <div class="set" data-set="lab"><picture><source media="(max-aspect-ratio:11/10)" data-srcset="lab-m.webp"><img data-src="lab.webp" alt=""></picture></div>
+  <div class="set" data-set="contact"><picture><source media="(max-aspect-ratio:11/10)" data-srcset="contact-m.webp"><img data-src="contact.webp" alt=""></picture></div>
 </div>
 <canvas id="gl"></canvas>
 <div id="fade"></div>
 <div id="loader"><i id="load"></i></div>
-<header><a class="logo" href="#hero" aria-label="Back to top"><img src="onyx.jpg" alt="Onyx"></a><div class="hbtns"><button id="menuBtn" type="button" aria-label="Menu">☰</button></div><nav id="menu"><a href="#about">About</a><a href="#work">Work</a><a href="#contact">Contact</a></nav></header>
+<header><a class="logo" href="#hero" aria-label="Back to top"><img src="logo.webp" alt="Onyx"></a><div class="hbtns"><button id="menuBtn" type="button" aria-label="Menu">☰</button></div><nav id="menu"><a href="#about">About</a><a href="#work">Work</a><a href="#contact">Contact</a></nav></header>
 
 <section id="hero">
   <div class="hero-text">
@@ -204,7 +210,7 @@
   <div id="aboutIn">
     <div class="holo-card">
       <p class="tag">Profile</p>
-      <div class="idrow"><img src="onyx.jpg" alt="Onyx's profile picture"><dl><dt>Name</dt><dt>Role</dt><dt>Focus</dt><dd>Onyx</dd><dd>Data analyst</dd><dd>On-chain data</dd></dl></div>
+      <div class="idrow"><img src="logo.webp" alt="Onyx's profile picture"><dl><dt>Name</dt><dt>Role</dt><dt>Focus</dt><dd>Onyx</dd><dd>Data analyst</dd><dd>On-chain data</dd></dl></div>
     </div>
     <div class="holo-card" id="skills">
       <p class="tag">Skills</p>
@@ -233,7 +239,7 @@
   </div>
   <div class="cards">
     <article class="card" data-case="crema">
-      <div class="cover"><img src="crema.jpg" alt="Crema Signal home page" loading="lazy"></div>
+      <div class="cover"><img src="crema.webp" alt="Crema Signal home page" loading="lazy"></div>
       <div class="card-body">
         <h3>Crema Signal</h3>
         <p>Every week it calls which newly funded crypto projects will double their deposits in 12 weeks, and keeps score in public.</p>
@@ -242,7 +248,7 @@
       </div>
     </article>
     <article class="card" data-case="atlas">
-      <div class="cover"><img src="atlas.jpg" alt="The Atlas 3D office" loading="lazy"></div>
+      <div class="cover"><img src="atlas.webp" alt="The Atlas 3D office" loading="lazy"></div>
       <div class="card-body">
         <h3>The Atlas</h3>
         <p>Nobody was reading free NFT collections as data, so I built it: rarity, hidden gems and a health score, in a 3D office.</p>
@@ -286,7 +292,6 @@
 </div>
 <footer><span class="f-name">© 2026 <b>Onyx</b></span><span class="f-role">On-Chain Data Analyst <i>•</i> Data Scientist</span></footer>
 
-<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script>
 /* The page itself: which room is showing, the skill bars, the menu bar colour and the clips of Onyx.
    None of this needs the live 3D. Laptops then try the live 3D and swap it in only if it runs well. */
@@ -312,17 +317,21 @@
     const m = [(b[0] - a[0] + g * b[0]) / W, (b[1] - a[1] + g * b[1]) / W, 0, g / W, (d[0] - a[0] + i * d[0]) / H, (d[1] - a[1] + i * d[1]) / H, 0, i / H, 0, 0, 1, 0, a[0], a[1], 0, 1];
     cals.forEach(e => e.style.transform = 'matrix3d(' + m.map(v => +v.toFixed(8)).join(',') + ')'); }
   const play = v => { const p = v.play(); if (p) p.catch(() => {}); };
-  function clip(s){
-    if (s.v || saver) return; const v = s.v = document.createElement('video');
-    v.muted = v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.loop = s.name === 'lab'; v.src = U(s.name + (mq.matches ? '-m' : '') + '.mp4');
-    v.onplaying = () => v.classList.add('up'); v.oncanplay = () => { if (cur === s.name && v.paused && !v.ended) play(v); };
-    v.onended = () => { s.t = setTimeout(() => { if (cur === s.name && s.v === v) play(v); }, gap[s.name]); };
-    s.el.append(v);
+  // the room pictures behind Home are only asked for once Home is on screen (or the moment you scroll to them)
+  function room(s){ s.el.querySelectorAll('[data-srcset]').forEach(e => { e.srcset = U(e.dataset.srcset); e.removeAttribute('data-srcset'); }); s.el.querySelectorAll('[data-src]').forEach(e => { e.src = U(e.dataset.src); e.removeAttribute('data-src'); }); }
+  // a clip is downloaded completely before it plays, so it never stops halfway on a slow connection
+  async function clip(s){
+    if (s.name === 'lab' || s.v || s.busy || saver) return; const file = s.name + (mq.matches ? '-m' : '') + '.mp4'; s.busy = file;
+    try { const r = await fetch(U(file)); if (!r.ok) throw 0; const src = URL.createObjectURL(await r.blob()); if (s.busy !== file) return URL.revokeObjectURL(src);
+      const v = s.v = document.createElement('video'); v.muted = v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.src = src;
+      v.onplaying = () => v.classList.add('up'); v.oncanplay = () => { if (cur === s.name && v.paused && !v.ended) play(v); };
+      v.onended = () => { s.t = setTimeout(() => { if (cur === s.name && s.v === v) play(v); }, gap[s.name]); };
+      s.el.append(v); } catch (e) {} finally { if (s.busy === file) s.busy = ''; }
   }
   // window turned or resized from tall to wide (or back): swap to the matching clips
-  function swap(){ for (const k in sets) { const s = sets[k]; if (s.v) { clearTimeout(s.t); s.v.onended = s.v.oncanplay = null; s.v.pause(); s.v.remove(); s.v = null; } } if (clips) clip(sets[cur]); placeCal(); }
+  function swap(){ for (const k in sets) { const s = sets[k]; s.busy = ''; if (s.v) { clearTimeout(s.t); s.v.onended = s.v.oncanplay = null; s.v.pause(); s.v.remove(); s.v = null; } } if (clips) clip(sets[cur]); placeCal(); }
   function show(n){ if (n === cur && sets[n].on) return; const old = sets[cur]; if (old && old.v) old.v.pause(); cur = n; for (const k in sets) { sets[k].on = k === n; sets[k].el.classList.toggle('on', k === n); }
-    if (clips) { clip(sets[n]); const v = sets[n].v; if (v) { if (v.ended || n === 'contact') v.currentTime = 0; play(v); } } }
+    room(sets[n]); if (clips) { clip(sets[n]); const v = sets[n].v; if (v) { if (v.ended || n === 'contact') v.currentTime = 0; play(v); } } }
   function tick(){
     const y = scrollY, H = innerHeight, p = Math.min(1, Math.max(0, (y - H * .22) / (H * .62))), wk = work.offsetTop, ct = contact.offsetTop;
     show(y > wk + H * .3 ? 'contact' : p < .5 ? 'hero' : 'lab');
@@ -333,11 +342,16 @@
   addEventListener('scroll', tick, {passive: true}); addEventListener('resize', tick); tick();
   calendar();
   mq.addEventListener ? mq.addEventListener('change', swap) : mq.addListener(swap);
-  function startClips(){ if (clips) return; clips = true; clip(sets[cur]); }
+  // order: Home picture, the other two rooms, Onyx's wave, then the Contact clip
+  const got = e => new Promise(r => { if (e.complete && e.naturalWidth) return r(); e.addEventListener('load', r, {once: true}); e.addEventListener('error', r, {once: true}); });
+  async function startClips(){
+    const pic = s => got(s.el.querySelector('img')); await pic(sets.hero); room(sets.lab); room(sets.contact); await Promise.race([Promise.all([pic(sets.lab), pic(sets.contact)]), new Promise(r => setTimeout(r, 6000))]);
+    clips = true; await clip(sets.hero); await clip(sets.contact);
+  }
   const nudge = () => { const v = clips && sets[cur].v; if (v && v.paused && !v.ended) play(v); };   // some browsers hold a video until the first touch or scroll
   ['pointerdown', 'touchstart', 'scroll', 'keydown'].forEach(e => addEventListener(e, nudge, {passive: true}));
   $('#hero').addEventListener('click', e => { const v = sets.hero.v; if (v && !e.target.closest('a,button') && v.ended) { clearTimeout(sets.hero.t); v.currentTime = 0; play(v); } });
-  if (!window.__noAuto) { if (document.readyState === 'complete') startClips(); else addEventListener('load', startClips); setTimeout(startClips, 4000); }
+  if (!window.__noAuto) startClips();
 })();
 </script>
 <script type="module">
@@ -346,13 +360,13 @@ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
 document.querySelectorAll('#work .eyebrow, #work h2, .stats, .card, .arrows, #contact .eyebrow, #contact h2, .form').forEach((el, i) => { el.classList.add('reveal'); el.style.transitionDelay = (i % 3) * .08 + 's'; io.observe(el); });
 // case studies
 const CASES = {
-  crema: {img: 'crema.jpg', tag: 'Machine learning · DeFi', title: 'Crema Signal', url: 'https://crema-signal.vercel.app',
+  crema: {img: 'crema.webp', tag: 'Machine learning · DeFi', title: 'Crema Signal', url: 'https://crema-signal.vercel.app',
     stats: [['551', 'funded projects tracked'], ['802', 'funding rounds'], ['269', 'past projects tested'], ['0.76', 'ranking score (AUC)']],
     problem: 'New crypto projects raise money every week. Most fade, and a few take off, but by the time it is obvious the move is over. I wanted an early, honest read on which ones are worth watching.',
     built: 'A Python pipeline that pulls funding rounds and deposit data from DefiLlama, learns what past winners had in common, and every week calls which newly funded projects are likely to double their deposits within 12 weeks. Every call is published, then graded when its 12 weeks are up.',
     result: 'Tested on 269 past projects (47 of them doubled), the model puts a future winner above a loser about 76% of the time, and 80% on newer data. It retrains itself every Monday and updates the live site with no manual work.',
     stack: ['Python', 'Machine learning', 'DefiLlama data', 'GitHub Actions', 'Vercel']},
-  atlas: {img: 'atlas.jpg', tag: 'NFT data · 3D', title: 'The Atlas', url: 'https://onyx-atlas.vercel.app',
+  atlas: {img: 'atlas.webp', tag: 'NFT data · 3D', title: 'The Atlas', url: 'https://onyx-atlas.vercel.app',
     stats: [['121,608', 'NFTs analysed'], ['13', 'CC0 collections'], ['Weekly', 'refresh']],
     problem: 'Nobody was reading free (CC0) NFT collections as data, so I did.',
     built: 'A pipeline that pulls every piece from the blockchain, scores rarity, finds hidden gems and gives each collection a health score. It lives in a 3D office I built with Three.js and Blender.',
