@@ -177,13 +177,10 @@
     @media(max-height:740px){.hero-text h1{font-size:33px;margin-bottom:8px}.hero-text p{margin-bottom:16px}#hero{padding-bottom:18px!important}#hero .btn{padding:12px 24px}}
     #hero::before,#contact::after{display:none!important}
     #hero{min-height:100svh;padding-bottom:max(28px,5svh)!important}
+    #about{padding-top:min(122vw,65svh)!important}
     #contact{padding-top:min(128vw,68svh)!important}}
   #gl{opacity:0;transition:opacity .9s ease;pointer-events:none}.live #gl{opacity:1}
   #loader{display:none}
-  /* hologram: a still picture with a soft, slow glow */
-  .set[data-set=lab]::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 17vw 46vh at 67% 50%,#ff8a3a55,#ff8a3a00 72%);mix-blend-mode:screen;animation:holo 5s ease-in-out infinite}
-  @media(max-aspect-ratio:11/10){.set[data-set=lab]::before{background:radial-gradient(ellipse 42vw 30vh at 38% 27%,#ff8a3a55,#ff8a3a00 72%)}}
-  @keyframes holo{0%,100%{opacity:.25}50%{opacity:1}}
 </style>
 </head>
 <body class="ready">
@@ -321,9 +318,9 @@
   function room(s){ s.el.querySelectorAll('[data-srcset]').forEach(e => { e.srcset = U(e.dataset.srcset); e.removeAttribute('data-srcset'); }); s.el.querySelectorAll('[data-src]').forEach(e => { e.src = U(e.dataset.src); e.removeAttribute('data-src'); }); }
   // a clip is downloaded completely before it plays, so it never stops halfway on a slow connection
   async function clip(s){
-    if (s.name === 'lab' || s.v || s.busy || saver) return; const file = s.name + (mq.matches ? '-m' : '') + '.mp4'; s.busy = file;
+    if (s.v || s.busy || saver) return; const file = s.name + (mq.matches ? '-m' : '') + '.mp4'; s.busy = file;
     try { const r = await fetch(U(file)); if (!r.ok) throw 0; const src = URL.createObjectURL(await r.blob()); if (s.busy !== file) return URL.revokeObjectURL(src);
-      const v = s.v = document.createElement('video'); v.muted = v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.src = src;
+      const v = s.v = document.createElement('video'); v.muted = v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.loop = s.name === 'lab'; v.src = src;
       v.onplaying = () => v.classList.add('up'); v.oncanplay = () => { if (cur === s.name && v.paused && !v.ended) play(v); };
       v.onended = () => { s.t = setTimeout(() => { if (cur === s.name && s.v === v) play(v); }, gap[s.name]); };
       s.el.append(v); } catch (e) {} finally { if (s.busy === file) s.busy = ''; }
@@ -342,11 +339,11 @@
   addEventListener('scroll', tick, {passive: true}); addEventListener('resize', tick); tick();
   calendar();
   mq.addEventListener ? mq.addEventListener('change', swap) : mq.addListener(swap);
-  // order: Home picture, the other two rooms, Onyx's wave, then the Contact clip
+  // order: Home picture, the other two rooms, Onyx's wave, the hologram, then the Contact clip
   const got = e => new Promise(r => { if (e.complete && e.naturalWidth) return r(); e.addEventListener('load', r, {once: true}); e.addEventListener('error', r, {once: true}); });
   async function startClips(){
     const pic = s => got(s.el.querySelector('img')); await pic(sets.hero); room(sets.lab); room(sets.contact); await Promise.race([Promise.all([pic(sets.lab), pic(sets.contact)]), new Promise(r => setTimeout(r, 6000))]);
-    clips = true; await clip(sets.hero); await clip(sets.contact);
+    clips = true; await clip(sets.hero); await clip(sets.lab); await clip(sets.contact);
   }
   const nudge = () => { const v = clips && sets[cur].v; if (v && v.paused && !v.ended) play(v); };   // some browsers hold a video until the first touch or scroll
   ['pointerdown', 'touchstart', 'scroll', 'keydown'].forEach(e => addEventListener(e, nudge, {passive: true}));
